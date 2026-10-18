@@ -10,6 +10,7 @@ public static class Heuristics
         ["Manhattan"] = Manhattan,
         ["Chebyshev"] = Chebyshev,
         ["Combined"] = Combined,
+        ["ChessKnight"] = ChessKnight,
     };
 
     // h = 0
@@ -78,9 +79,40 @@ public static class Heuristics
         return h;
     }
 
+    public static int ChessKnight(State s)
+    {
+        int h;
+        if(!s.KingReached)
+        {
+            var d1 = (s.Knight - s.King).Abs();
+            h = ChessKnightLeg(d1);
+            var d2 = (s.King - s.Start).Abs();
+            h += ChessKnightLeg(d2);
+        }
+        else
+        {
+            var d = (s.Knight - s.Start).Abs();
+            h = ChessKnightLeg(d);
+        }
+        return h;
+    }
+    public static int ChessKnightLeg(Vector2I d)
+    {
+        int biggerAxis = Math.Max(d.X, d.Y);
+        int smallerAxis = Math.Min(d.X, d.Y);
+        int DAxis = biggerAxis - smallerAxis;
+
+        if(d == new Vector2I(0,0)) return 0;
+        if(d == new Vector2I(1,0) || d == new Vector2I(0,1)) return 3;
+        if(d == new Vector2I(2,2)) return 4;
+
+        int step = smallerAxis > DAxis ? 3 : 4;
+        return DAxis - 2 * (int)Math.Floor((double)(DAxis-smallerAxis) / step);
+    }
+
 //stupid "get back to start" rule forces Heuristics to be cringe. I provided purer version below
 /*
-    //manhattan divided by 3 becase knight changes the position by 3 units
+    //Manhattan divided by 3 becase knight changes the position by 3 units
     public static int Manhattan(State s)
     {
       var d = (s.CurPos - s.Finish).Abs();
@@ -94,6 +126,7 @@ public static class Heuristics
       return Math.Ceiling(Math,Max(d.X, d.Y) / 2.0);
     }
 
+    //Manhattan + Chebyshev + parity correction
     public static int Combined(State s)
     {
         var d = (s.CurPos - s.Finish).Abs()
@@ -109,5 +142,26 @@ public static class Heuristics
 
         return h;
     }
+
+    public static int ChessKnight(State s)
+    {
+        var d = (s.CurPos - s.Finish).Abs()
+        int biggerAxis = Math.Max(d.X, d.Y);
+        int smallerAxis = Math.Min(d.X, d.Y);
+        int DAxis = biggerAxis - smallerAxis;
+
+        if(d == new Vector2I(0,0)) return 0;
+        if(d == new Vector2I(1,0) || d == new Vector2I(0,1)) return 3;
+        if(d == new Vector2I(2,2)) return 4;
+
+        int step = smallerAxis > DAxis ? 3 : 4;
+        // 3 : x < 2y : we go  21 12 21 12 : a cycle of 3 squares of progress costs 2 moves 
+        // 4 : x >= 2y : we go 21 2-1 21 2-1 : a cycle of 4 units costs 2 moves
+        return DAxis - 2 * (int)Math.Floor( (double)(DAxis - smallerAxis) / step );
+    }
+    x ≥ y, δ = x - y
+    (0,0) → 0, (1,0) → 3, (2,2) → 4
+    δ - 2·⌊(δ - y) / 3⌋   if y > δ
+    δ - 2·⌊(δ - y) / 4⌋   otherwise
 */
 }

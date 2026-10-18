@@ -5,6 +5,10 @@
 [ext_resource type="PackedScene" uid="uid://rxtntyunak7c" path="res://Scenes/horse.tscn" id="3_m7jmp"]
 [ext_resource type="PackedScene" uid="uid://dwgyaotcpxt01" path="res://Scenes/king.tscn" id="4_y2354"]
 
+[sub_resource type="Curve" id="Curve_u3cyc"]
+_data = [Vector2(0, 0.5008532), 0.0, 0.44788328, 0, 0, Vector2(1, 1), 0.6751425, 0.0, 0, 0]
+point_count = 2
+
 [node name="Scene" type="Node2D" unique_id=388929535]
 script = ExtResource("1_u3cyc")
 
@@ -24,8 +28,14 @@ position = Vector2(500, 500)
 [node name="Field" parent="FieldOrigin" unique_id=880850480 instance=ExtResource("2_u3cyc")]
 
 [node name="Horse" parent="FieldOrigin" unique_id=861148446 instance=ExtResource("3_m7jmp")]
+z_index = 1
 
 [node name="King" parent="FieldOrigin" unique_id=1525262968 instance=ExtResource("4_y2354")]
+
+[node name="Line2D" type="Line2D" parent="." unique_id=469146845]
+width = 5.0
+width_curve = SubResource("Curve_u3cyc")
+default_color = Color(0, 1, 1, 1)
 
 [node name="seedLabel" type="Label" parent="." unique_id=1569589961]
 offset_left = 18.0

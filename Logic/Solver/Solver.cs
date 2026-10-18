@@ -30,6 +30,7 @@ public class Solver
     {
         ["BFS"]     = (solver, s) => solver.BFS(s),
         ["DFS"]     = (solver, s) => solver.DFS(s),
+        ["IDDFS"]   = (solver, s) => solver.IDDFS(s),
         ["Greedy"]  = (solver, s) => solver.Greedy(s),
         ["Astar"]   = (solver, s) => solver.Astar(s),
     };
@@ -67,7 +68,42 @@ public class Solver
                 stack.Push(next);
         }
         return tree;
-    }   
+    }
+
+    //Memory advantage is absent because we keep the full path still. If we drop the storage of entire tree, this 
+    //method would guarantee shortest path with smallest memory footprint.
+    //MaxOpen is off somewaht because it counts nodes even tho we didnt actually expanded them 
+    public SearchTree IDDFS(State initial, int maxDepth = 1000)
+    {
+        var tree = new SearchTree(initial);
+
+        for (int limit = 0; limit <= maxDepth; limit++)
+        {
+            tree.Clear();
+
+            var stack = new Stack<State>();
+            stack.Push(initial);
+            bool limitHit = false;
+
+            while (stack.Count > 0)
+            {
+                var cur = stack.Pop();
+                if (cur.IsSolved()) return tree;
+
+                if (tree.DistanceTo(cur) >= limit)
+                {
+                    limitHit = true;
+                    continue; //we dont reach expannd
+                }
+
+                foreach (var next in tree.Expand(cur))
+                    stack.Push(next);
+            }
+
+            if (!limitHit) break; //limit not hit == everything explored
+        }
+        return tree;
+    }  
     
     public SearchTree Greedy(State initial)
     {

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System;
-using System.Threading;
 using System.Diagnostics;
 public class SearchTree
 {
@@ -19,9 +18,11 @@ public class SearchTree
     //stats
     public int Iterations { get; private set; }
     public int MaxOpen { get; private set; }
-    public int MaxStored => depth.Count;
-    public int OpenAtEnd => depth.Count - Iterations;
+    public int expanded;
+    public int peakStored;
     public Stopwatch timer = Stopwatch.StartNew();
+    public int MaxStored => Math.Max(peakStored, depth.Count);
+    public int OpenAtEnd => depth.Count - expanded;
 
     public SearchTree(State initial)
     {
@@ -30,7 +31,6 @@ public class SearchTree
         parents[initial] = new List<State>();
     }
 
-//building
     /// <summary>
     /// Expands a state: returns every possible, yet unvisited state and
     /// expands itslef with them
@@ -39,6 +39,7 @@ public class SearchTree
     {
         if (Iterations >= MaxIterations) { Aborted = true; return new List<State>(); }
         Iterations++;
+        expanded++;
 
         var fresh = new List<State>();
         foreach (var child in parent.getMutations())
@@ -48,7 +49,26 @@ public class SearchTree
         return fresh;
     }
 
-    // Returns true if child is new.
+    /// <summary>
+    /// Drops every explored state and starts over from Initial.
+    /// </summary>
+    public void Clear()
+    {
+        peakStored = Math.Max(peakStored, depth.Count);
+        depth.Clear();
+        parents.Clear();
+        solved.Clear();
+        expanded = 0;
+        depth[Initial] = 0;
+        parents[Initial] = new List<State>();
+    }
+
+    /// <summary>
+    /// Registers <paramref name="child"/> as a successor of <paramref name="parent"/>.
+    /// <returns>
+    /// <c>true</c> if the child was newly discovered (the caller should queue it),
+    /// <c>false</c> if it was already known.
+    /// </returns>
     private bool Visit(State parent, State child)
     {
         int d = depth[parent] + 1;
@@ -61,7 +81,7 @@ public class SearchTree
             if (child.IsSolved())
                 solved.Add(child);
 
-            MaxOpen = Math.Max(MaxOpen, depth.Count - Iterations);
+            MaxOpen = Math.Max(MaxOpen, depth.Count - expanded);
             return true;
         }
         //if not new

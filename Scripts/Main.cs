@@ -10,6 +10,7 @@ public partial class Main : Node2D
 	OptionButton algoSelect, heuristicSelect;
 	HSlider speedSlider;
 	Label speedLabel;
+	Line2D line;
 	
 	// placement toggles
 	bool placeFire = false;
@@ -42,6 +43,7 @@ public partial class Main : Node2D
 		speedLabel = GetNode<Label>("speedLabel");
 		speedSlider = GetNode<HSlider>("speedSlider");
 		_on_speed_slider_value_changed((float)speedSlider.Value);
+		line = GetNode<Line2D>("Line2D");
 
 		OnGeneratePressed();
 
@@ -69,6 +71,8 @@ public partial class Main : Node2D
 		stateLabel.Text += "\n";
 		stateLabel.Text += "Solved: " + field.Path[field.Path.Count - 1].IsSolved();
 		GetNode<Label>("Stats").Text = stats;
+
+		UpdatePathLine();
 	}
 
 	//Buttons 
@@ -140,6 +144,22 @@ public partial class Main : Node2D
 		stats = "";
 	}
 	public void _on_animate_pressed() => field.Animate();
+
+	void UpdatePathLine()
+	{
+		line.ClearPoints();
+		if (field.tiles == null) return;
+
+		foreach (State s in field.Path)
+		{
+			Vector2I p = s.Knight;
+			Tile tile = field.tiles[p.X, p.Y];
+
+			// center of the tile -> global -> Main's local space
+			Vector2 global = field.ToGlobal(tile.Position + field.TileSize / 2);
+			line.AddPoint(ToLocal(global));
+		}
+	}
 
 	//save load
 	public void _on_save_pressed()
