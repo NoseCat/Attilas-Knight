@@ -3,13 +3,12 @@ Refactor Saveload !
 
 better anims + better line
 
-
 Timer in tree.
 
 Refactor batch test
 
+Remake stats
 
 
-
-
-depth iterative search
+Notes:
+getChildred and DropBranch in SearchTree are shady

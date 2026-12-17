@@ -63,6 +63,27 @@ public class SearchTree
         parents[Initial] = new List<State>();
     }
 
+    public void DropBranch(State state)
+    {
+        if (state.Equals(Initial) || !depth.ContainsKey(state))
+            return;
+
+        foreach (var child in GetChildren(state))
+        {
+            parents[child].RemoveAll(p => p.Equals(state));
+
+            if (parents[child].Count == 0)
+                DropBranch(child); //recursion
+        }
+
+        foreach (var parent in parents[state])
+            parents[parent].RemoveAll(p => p.Equals(state));
+
+        depth.Remove(state);
+        parents.Remove(state);
+        solved.Remove(state);
+    }
+
     /// <summary>
     /// Registers <paramref name="child"/> as a successor of <paramref name="parent"/>.
     /// <returns>
@@ -95,7 +116,26 @@ public class SearchTree
 //queries
     public bool Contains(State s) => depth.ContainsKey(s);
 
-    public int VisitedCount => depth.Count;
+    //Im not sure if its decent to do all this every time
+    public List<State> GetChildren(State state)
+    {
+        var result = new List<State>();
+
+        foreach (var kv in parents)
+        {
+            if (kv.Value.Contains(state))
+                result.Add(kv.Key);
+        }
+
+        return result;
+    }
+
+    public List<State> GetParents(State state)
+    {
+        return parents[state];
+    }
+
+    public int VisitedCount => depth.Count; //current visisted
     public bool IsSolved => solved.Count != 0;
 
     /// Shortest distance to a state, or -1 if it was never reached.
